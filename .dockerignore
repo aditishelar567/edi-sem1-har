@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.pyo
+.git/
+.venv/
+venv/
+patch_torch.py
+update_models.py
+update_train.py
+verify_system.py
+paper_flowchart.png
+README.md

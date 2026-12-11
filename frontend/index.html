@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Missing-Modality Robust Human Activity Recognition (HAR)</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Custom Modern CSS System -->
+  <link rel="stylesheet" href="/static/style.css">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#1e1b4b'
+            },
+            sensorAcc: '#0ea5e9',
+            sensorGyro: '#ec4899',
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-[#0b0f19] text-slate-100 min-h-screen font-sans antialiased custom-scrollbar">
+
+  <!-- Top Navigation Bar -->
+  <header class="border-b border-slate-800/80 bg-[#0b0f19]/90 backdrop-blur-md sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3.5">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 via-purple-600 to-sky-400 flex items-center justify-center shadow-lg shadow-indigo-500/25">
+          <i data-lucide="activity" class="w-5 h-5 text-white"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-base sm:text-lg leading-tight flex items-center gap-2">
+            Robust Multi-Modal HAR System
+            <span class="text-[10px] bg-indigo-500/20 text-indigo-300 font-semibold px-2 py-0.5 rounded-full border border-indigo-500/30 tracking-wide uppercase">
+              100% Fault-Tolerant
+            </span>
+          </h1>
+          <p class="text-xs text-slate-400 hidden sm:block">Missing-Modality Fault-Tolerant Neural Fusion Simulator</p>
+        </div>
+      </div>
+
+      <div class="flex items-center space-x-3 text-xs">
+        <!-- Live Stream Status -->
+        <span id="connectionBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="connectionText">Real-Time ML Stream</span>
+        </span>
+
+        <!-- Latency Counter -->
+        <span class="hidden md:inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800/60 border border-slate-700/60 text-slate-300 font-mono">
+          <i data-lucide="timer" class="w-3.5 h-3.5 text-sky-400"></i>
+          <span id="latencyTicker">0.8 ms</span>
+        </span>
+
+        <!-- Benchmarks Modal Button -->
+        <button id="openBenchmarksBtn" class="px-3 py-1.5 rounded-lg font-semibold bg-indigo-600/30 hover:bg-indigo-600/50 text-indigo-200 border border-indigo-500/40 transition flex items-center gap-1.5 shadow-sm">
+          <i data-lucide="bar-chart-2" class="w-3.5 h-3.5"></i>
+          <span>Benchmarks</span>
+        </button>
+
+        <!-- Reset Button -->
+        <button id="resetSimulationBtn" class="px-3 py-1.5 rounded-lg font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition flex items-center gap-1.5">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Reset</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- SECTION 1: Activity Selector & Biomechanics Avatar -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+      
+      <!-- Left: Activity Switcher -->
+      <div class="lg:col-span-8 glass-panel p-5 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-3.5">
+            <h2 class="text-xs font-bold tracking-wider uppercase text-slate-400 flex items-center gap-2">
+              <i data-lucide="user-check" class="w-4 h-4 text-indigo-400"></i> Step 1: Select Human Subject Activity
+            </h2>
+            <span class="text-[11px] text-slate-400">Generates 6-DOF kinetic sensor signals</span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5" id="activityButtonsContainer">
+            <!-- Buttons dynamically populated via JS -->
+          </div>
+        </div>
+
+        <!-- Simulation Parameters Bar -->
+        <div class="mt-4 pt-4 border-t border-slate-800/80 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs text-slate-300">
+          <div class="flex items-center gap-3">
+            <div class="p-2 rounded-lg bg-sky-500/10 border border-sky-500/20 text-sky-400">
+              <i data-lucide="gauge" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <span class="text-slate-400 block text-[11px]">Sampling Frequency</span>
+              <span class="font-semibold text-slate-200">50 Hz (20 ms timestep)</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="p-2 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-indigo-400">
+              <i data-lucide="layers" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <span class="text-slate-400 block text-[11px]">Sliding Window</span>
+              <span class="font-semibold text-slate-200">128 samples (2.56 sec)</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
+              <i data-lucide="cpu" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <span class="text-slate-400 block text-[11px]">Neural Fusion</span>
+              <span class="font-semibold text-slate-200">Modality Dropout + Late Gate</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Stick Figure Kinematics Animation Canvas -->
+      <div class="lg:col-span-4 glass-panel p-4 flex flex-col items-center justify-center relative overflow-hidden">
+        <div class="absolute top-3.5 left-4 flex items-center gap-1.5 text-xs font-medium text-slate-400">
+          <i data-lucide="eye" class="w-3.5 h-3.5 text-indigo-400"></i> Kinematics Visualizer
+        </div>
+        <div class="absolute top-3.5 right-4 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-indigo-950/80 text-indigo-300 border border-indigo-800/60" id="currentActivityBadge">
+          WALKING
+        </div>
+
+        <canvas id="avatarCanvas" width="280" height="170" class="w-full max-w-[280px] h-[170px] mt-3"></canvas>
+        <p class="text-xs text-slate-400 text-center mt-1 px-2" id="avatarDescriptionText">
+          Body in cyclic linear motion with arm/leg swings.
+        </p>
+      </div>
+
+    </div>
+
+    <!-- SECTION 2: Modality Streams & Fault Injection Controls -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- Modality 1: Accelerometer -->
+      <div class="lg:col-span-6 glass-panel p-5 flex flex-col justify-between relative overflow-hidden">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-800/80">
+          <div class="flex items-center space-x-3">
+            <div class="w-9 h-9 rounded-xl bg-sky-500/20 text-sky-400 border border-sky-500/30 flex items-center justify-center font-bold text-xs tracking-wider">
+              ACC
+            </div>
+            <div>
+              <h3 class="font-bold text-slate-100 text-sm flex items-center gap-2">
+                Modality 1: 3-Axis Accelerometer
+              </h3>
+              <p class="text-[11px] text-slate-400">Linear acceleration in m/s² (X, Y, Z axes)</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="accStatusBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+              Active (50 Hz)
+            </span>
+          </div>
+        </div>
+
+        <!-- Waveform Canvas -->
+        <div class="my-3.5 bg-slate-950/90 rounded-xl p-2.5 border border-slate-800/80 relative">
+          <div class="absolute top-2 right-3 flex items-center gap-3 text-[10px] font-mono">
+            <span class="flex items-center gap-1 text-sky-400"><span class="w-2 h-0.5 bg-sky-400"></span>Acc-X (Lat)</span>
+            <span class="flex items-center gap-1 text-emerald-400"><span class="w-2 h-0.5 bg-emerald-400"></span>Acc-Y (Vert)</span>
+            <span class="flex items-center gap-1 text-amber-400"><span class="w-2 h-0.5 bg-amber-400"></span>Acc-Z (Fwd)</span>
+          </div>
+          <canvas id="accCanvas" height="135" class="w-full h-[135px] block"></canvas>
+        </div>
+
+        <!-- Modality Controls -->
+        <div class="flex flex-wrap items-center justify-between gap-3 text-xs pt-1">
+          <label class="flex items-center gap-2 cursor-pointer select-none">
+            <input type="checkbox" id="accToggle" checked class="w-4 h-4 rounded text-sky-600 bg-slate-800 border-slate-600 focus:ring-sky-500">
+            <span class="font-medium text-slate-200">Sensor Connected</span>
+          </label>
+          <div class="flex items-center gap-2">
+            <span class="text-slate-400">Noise / Loss:</span>
+            <input type="range" id="accNoiseSlider" min="0" max="100" value="0" class="w-28 h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-sky">
+            <span id="accNoiseVal" class="text-slate-300 font-mono w-8 text-right">0%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modality 2: Gyroscope -->
+      <div class="lg:col-span-6 glass-panel p-5 flex flex-col justify-between relative overflow-hidden">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-800/80">
+          <div class="flex items-center space-x-3">
+            <div class="w-9 h-9 rounded-xl bg-pink-500/20 text-pink-400 border border-pink-500/30 flex items-center justify-center font-bold text-xs tracking-wider">
+              GYR
+            </div>
+            <div>
+              <h3 class="font-bold text-slate-100 text-sm flex items-center gap-2">
+                Modality 2: 3-Axis Gyroscope
+              </h3>
+              <p class="text-[11px] text-slate-400">Angular rotational velocity in rad/s (Pitch, Roll, Yaw)</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="gyroStatusBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+              Active (50 Hz)
+            </span>
+          </div>
+        </div>
+
+        <!-- Waveform Canvas -->
+        <div class="my-3.5 bg-slate-950/90 rounded-xl p-2.5 border border-slate-800/80 relative">
+          <div class="absolute top-2 right-3 flex items-center gap-3 text-[10px] font-mono">
+            <span class="flex items-center gap-1 text-pink-400"><span class="w-2 h-0.5 bg-pink-400"></span>Gyr-Pitch</span>
+            <span class="flex items-center gap-1 text-purple-400"><span class="w-2 h-0.5 bg-purple-400"></span>Gyr-Roll</span>
+            <span class="flex items-center gap-1 text-cyan-400"><span class="w-2 h-0.5 bg-cyan-400"></span>Gyr-Yaw</span>
+          </div>
+          <canvas id="gyroCanvas" height="135" class="w-full h-[135px] block"></canvas>
+        </div>
+
+        <!-- Modality Controls -->
+        <div class="flex flex-wrap items-center justify-between gap-3 text-xs pt-1">
+          <label class="flex items-center gap-2 cursor-pointer select-none">
+            <input type="checkbox" id="gyroToggle" checked class="w-4 h-4 rounded text-pink-600 bg-slate-800 border-slate-600 focus:ring-pink-500">
+            <span class="font-medium text-slate-200">Sensor Connected</span>
+          </label>
+          <div class="flex items-center gap-2">
+            <span class="text-slate-400">Noise / Loss:</span>
+            <input type="range" id="gyroNoiseSlider" min="0" max="100" value="0" class="w-28 h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-pink">
+            <span id="gyroNoiseVal" class="text-slate-300 font-mono w-8 text-right">0%</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Fault Injection Quick Scenario Buttons -->
+    <div class="glass-panel p-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2 text-xs font-semibold text-slate-300">
+        <i data-lucide="zap" class="w-4 h-4 text-amber-400"></i> Fault Injection Presets:
+      </div>
+      <div class="flex flex-wrap gap-2 text-xs">
+        <button id="scenarioFullBtn" class="px-3 py-1.5 rounded-lg bg-indigo-600/30 hover:bg-indigo-600/50 text-indigo-200 border border-indigo-500/40 transition">
+          1. Both Sensors OK (Full Multi-Modal)
+        </button>
+        <button id="scenarioNoGyroBtn" class="px-3 py-1.5 rounded-lg bg-amber-600/20 hover:bg-amber-600/30 text-amber-300 border border-amber-500/30 transition">
+          2. Drop Gyroscope (Missing Modality B)
+        </button>
+        <button id="scenarioNoAccBtn" class="px-3 py-1.5 rounded-lg bg-amber-600/20 hover:bg-amber-600/30 text-amber-300 border border-amber-500/30 transition">
+          3. Drop Accelerometer (Missing Modality A)
+        </button>
+        <button id="scenarioBothDropBtn" class="px-3 py-1.5 rounded-lg bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 border border-rose-500/30 transition">
+          4. Total Sensor Failure (Both Offline)
+        </button>
+        <button id="scenarioNoiseBtn" class="px-3 py-1.5 rounded-lg bg-purple-600/20 hover:bg-purple-600/30 text-purple-300 border border-purple-500/30 transition">
+          5. Severe Channel Noise (50%)
+        </button>
+      </div>
+    </div>
+
+    <!-- SECTION 3: Model Comparison - Standard (Naive) vs. Robust Model -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- Naive Standard Model -->
+      <div class="lg:col-span-6 glass-panel p-5 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between pb-3 border-b border-slate-800/80">
+            <div class="flex items-center gap-2.5">
+              <span class="p-1.5 rounded-lg bg-rose-500/15 text-rose-400 border border-rose-500/25">
+                <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+              </span>
+              <div>
+                <h3 class="font-bold text-slate-100 text-sm">Model A: Naive Early-Concatenation Model</h3>
+                <p class="text-[11px] text-slate-400">Baseline 6-channel ConvNet (assumes all sensors always healthy)</p>
+              </div>
+            </div>
+            <span id="naiveBadge" class="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400">
+              HEALTHY
+            </span>
+          </div>
+
+          <!-- Prediction Banner -->
+          <div class="my-4 p-4 rounded-xl bg-slate-950/80 border border-slate-800/80 flex items-center justify-between" id="naiveCardBox">
+            <div>
+              <span class="text-[11px] text-slate-400 block">Predicted Activity</span>
+              <span id="naivePredictionText" class="text-2xl font-black text-slate-100 tracking-tight">Walking</span>
+            </div>
+            <div class="text-right">
+              <span class="text-[11px] text-slate-400 block">Confidence</span>
+              <span id="naiveConfidenceText" class="text-2xl font-black text-emerald-400 font-mono">100.0%</span>
+            </div>
+          </div>
+
+          <!-- Probability Distribution Bars -->
+          <div class="space-y-2 text-xs" id="naiveBarsContainer">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-slate-800/80 text-xs flex items-center justify-between text-slate-400">
+          <span>Failure Analysis:</span>
+          <span id="naiveExplanation" class="text-slate-300 font-medium text-right text-[11px]">
+            Full inputs received. Functioning normally.
+          </span>
+        </div>
+      </div>
+
+      <!-- Missing Modality Robust Model -->
+      <div class="lg:col-span-6 glass-panel glow-card p-5 flex flex-col justify-between relative overflow-hidden">
+        <div class="absolute -top-12 -right-12 w-44 h-44 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div>
+          <div class="flex items-center justify-between pb-3 border-b border-indigo-900/40">
+            <div class="flex items-center gap-2.5">
+              <span class="p-1.5 rounded-lg bg-indigo-500/20 text-indigo-400 border border-indigo-500/30">
+                <i data-lucide="shield-check" class="w-4 h-4"></i>
+              </span>
+              <div>
+                <h3 class="font-bold text-slate-100 text-sm flex items-center gap-1.5">
+                  Model B: Proposed Robust Late-Fusion Model
+                  <span class="text-[9px] bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-extrabold px-1.5 py-0.5 rounded tracking-wide">
+                    PROPOSED
+                  </span>
+                </h3>
+                <p class="text-[11px] text-slate-400">Decoupled Encoders + Modality-Dropout + Adaptive Gate</p>
+              </div>
+            </div>
+            <span id="robustBadge" class="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+              MULTI-MODAL MODE
+            </span>
+          </div>
+
+          <!-- Prediction Banner -->
+          <div class="my-4 p-4 rounded-xl bg-slate-950/80 border border-indigo-900/60 flex items-center justify-between">
+            <div>
+              <span class="text-[11px] text-slate-400 block">Predicted Activity</span>
+              <span id="robustPredictionText" class="text-2xl font-black text-indigo-200 tracking-tight">Walking</span>
+            </div>
+            <div class="text-right">
+              <span class="text-[11px] text-slate-400 block">Robust Confidence</span>
+              <span id="robustConfidenceText" class="text-2xl font-black text-indigo-400 font-mono">100.0%</span>
+            </div>
+          </div>
+
+          <!-- Probability Distribution Bars -->
+          <div class="space-y-2 text-xs" id="robustBarsContainer">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-indigo-900/40 text-xs space-y-2">
+          <!-- Dynamic Fusion Weight Distribution Bar -->
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="text-sky-400 font-mono font-medium">Accel Weight (α): <span id="weightAlphaVal">0.50</span></span>
+            <span class="text-pink-400 font-mono font-medium">Gyro Weight (β): <span id="weightBetaVal">0.50</span></span>
+          </div>
+          <div class="w-full bg-slate-900 rounded-full h-2 overflow-hidden flex">
+            <div id="gateBarAlpha" class="bg-sky-500 h-full transition-all duration-300" style="width: 50%;"></div>
+            <div id="gateBarBeta" class="bg-pink-500 h-full transition-all duration-300" style="width: 50%;"></div>
+          </div>
+
+          <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1">
+            <span>Routing Mode:</span>
+            <span id="robustExplanation" class="text-indigo-300 font-semibold text-right">
+              Dual Stream Active: α = 0.50, β = 0.50
+            </span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- BENCHMARKS & ANALYTICS MODAL -->
+  <div id="benchmarksModal" class="fixed inset-0 z-50 modal-backdrop hidden items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700/80 rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto custom-scrollbar p-6 space-y-6 shadow-2xl relative">
+      
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between pb-4 border-b border-slate-800">
+        <div class="flex items-center space-x-3">
+          <div class="w-9 h-9 rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center">
+            <i data-lucide="award" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="text-lg font-bold text-white">System Benchmark & Empirical Validation</h2>
+            <p class="text-xs text-slate-400">Precomputed validation metrics across 4 missing-modality scenarios</p>
+          </div>
+        </div>
+        <button id="closeBenchmarksBtn" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Precomputed Scenario Table -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border border-slate-800 rounded-xl overflow-hidden">
+          <thead class="bg-slate-950 text-slate-400 uppercase tracking-wider text-[10px]">
+            <tr>
+              <th class="py-3 px-4">Evaluation Scenario</th>
+              <th class="py-3 px-4">Model A (Naive) Accuracy</th>
+              <th class="py-3 px-4">Model B (Robust) Accuracy</th>
+              <th class="py-3 px-4">Accuracy Gain (Δ)</th>
+              <th class="py-3 px-4">Status</th>
+            </tr>
+          </thead>
+          <tbody id="benchmarkTableBody" class="divide-y divide-slate-800 font-mono text-slate-300">
+            <!-- Dynamically populated via JS -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Interactive Live Batch Test Runner -->
+      <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <i data-lucide="play-circle" class="w-4 h-4 text-emerald-400"></i> Interactive Real-Time Batch Evaluator
+            </h3>
+            <p class="text-xs text-slate-400">Runs live inference across 120 randomized windows from test set</p>
+          </div>
+          <button id="runLiveBatchBtn" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs flex items-center gap-1.5 shadow-md shadow-emerald-600/20 transition">
+            <i data-lucide="play" class="w-3.5 h-3.5"></i> Run Batch Test
+          </button>
+        </div>
+
+        <!-- Live Confusion Matrices Heatmaps Container -->
+        <div id="liveBatchResults" class="hidden grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+          <!-- Left: Model A Matrix -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-rose-400">Model A (Naive) Matrix</span>
+              <span id="batchNaiveAccBadge" class="font-mono text-slate-300">Acc: 0.0%</span>
+            </div>
+            <div id="naiveMatrixGrid" class="grid grid-cols-6 gap-1 bg-slate-900 p-2 rounded-lg border border-slate-800">
+              <!-- Cells populated via JS -->
+            </div>
+          </div>
+
+          <!-- Right: Model B Matrix -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-indigo-400">Model B (Robust) Matrix</span>
+              <span id="batchRobustAccBadge" class="font-mono text-emerald-400 font-bold">Acc: 100.0%</span>
+            </div>
+            <div id="robustMatrixGrid" class="grid grid-cols-6 gap-1 bg-slate-900 p-2 rounded-lg border border-indigo-900/60">
+              <!-- Cells populated via JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Main Application Script -->
+  <script src="/static/app.js?v=constant1"></script>
+</body>
+</html>
